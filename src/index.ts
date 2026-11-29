@@ -26,3 +26,4 @@ export { longueurEfficace, elancementLimite, momentsOrdonnes } from './second-or
 export { imperfection, excentriciteMinimale, fluageEffectif, MM_PAR_M } from './second-ordre/imperfections-et-fluage';
 export { courbureNominale, rigiditeNominale, coefficientC0, facteurCourbure, C_COURBURE_MOMENT_CONSTANT, pDelta, type FormeMoment } from './second-ordre/methodes';
 export { verifierColonne, exposantDevie } from './second-ordre/verifier-colonne';
+export { classeurColonne } from './formules';

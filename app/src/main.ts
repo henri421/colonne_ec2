@@ -13,6 +13,7 @@ import { courbeInteraction, dessinInteraction, dessinSection } from './dessins';
 import { avertissementsHtml, blocEntrees, blocs, lignesDevie, lignesDirection, lignesPDelta, messageDErreur, tableHtml, verdictHtml } from './vue';
 import { STYLES_TRACE } from './export';
 import { noteDuCalcul } from './note';
+import { classeurDuCalcul, fichierExcel, TYPE_XLSX } from './excel';
 import { GROUPE_TETE, nEdDepuisActions, phraseDuLien, sortiesDuPoteau } from './liens';
 import './style.css';
 
@@ -185,6 +186,15 @@ document.addEventListener('click', (ev) => {
     const i = action === 'exporter-section' ? 0 : 1;
     const svg = e.dessins[i];
     if (svg !== undefined) telecharger(`colonne-${i === 0 ? 'section' : 'interaction'}.svg`, svgAutonome(svg, STYLES_TRACE), 'image/svg+xml;charset=utf-8');
+  } else if (action === 'exporter-excel') {
+    const classeur = classeurDuCalcul(e.profil, e.modele, e.resultat, {
+      titre: exige<HTMLElement>('header h1').textContent ?? 'colonne-ec2',
+      projet: champProjet.value,
+      element: champElement.value,
+      date: new Date().toISOString().slice(0, 10),
+    });
+    const f = fichierExcel(classeur);
+    telecharger(f.nom, f.octets, TYPE_XLSX);
   } else if (action === 'exporter-resultats') {
     telecharger('colonne-resultats.csv', resultatsEnCsv(blocsEnTexte([blocEntrees(e.modele), ...blocs(e.resultat)])), 'text/csv;charset=utf-8');
   } else if (action === 'exporter-note' || action === 'exporter-note-pdf') {

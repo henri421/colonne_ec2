@@ -373,3 +373,125 @@ export const phrase = traducteur(EXACTES, [
   [/^N_Ed = (.+) kN dépasse la traction centrée résistante (.+) kN\.$/, 'N_Ed = $1 kN exceeds the resistance to centred tension $2 kN.'],
   [/^EN 1992-1-1:2004, valeur recommandée, (?:tableau )?(.+)$/, (_t, c: string) => `EN 1992-1-1:2004, recommended value, ${c.startsWith('§') ? c.slice(1) : `Table ${c}`}`],
 ]);
+
+/** Libelles du classeur Excel (`src/formules.ts`), sans le suffixe d'axe « (y) » ou « (z) ». */
+const CLASSEUR: Record<string, string> = {
+  // Groupes de donnees et de calcul.
+  'Section et longueurs': 'Section and lengths',
+  'Matériaux': 'Materials',
+  'Second ordre et fluage': 'Second order and creep',
+  'Sollicitations de calcul': 'Design actions',
+  'Caractéristiques de calcul': 'Design properties',
+  'Flexion déviée': 'Biaxial bending',
+  'Compression centrée': 'Centred compression',
+  // Donnees.
+  'Forme de la section': 'Shape of the section',
+  'Largeur de la section': 'Width of the section',
+  'Hauteur de la section': 'Depth of the section',
+  'Diamètre de la section': 'Diameter of the section',
+  'Distance de l’axe des barres au parement': 'Distance from the bar axis to the face',
+  'Barres sur la face de largeur b': 'Bars on the face of width b',
+  'Barres sur la face de hauteur h': 'Bars on the face of depth h',
+  'Nombre de barres': 'Number of bars',
+  'Diamètre des barres': 'Bar diameter',
+  'Longueur libre du poteau': 'Clear length of the column',
+  'Contreventement': 'Bracing',
+  'Longueur efficace saisie': 'Entered effective length',
+  'Maintien en tête': 'Restraint at the top',
+  'Souplesse relative en tête': 'Relative flexibility at the top',
+  'Maintien en pied': 'Restraint at the bottom',
+  'Souplesse relative en pied': 'Relative flexibility at the bottom',
+  'Moment de tête': 'Top moment',
+  'Moment de pied': 'Bottom moment',
+  'Moment maximal des charges transversales': 'Maximum moment of the transverse loads',
+  'Distribution des moments': 'Moment distribution',
+  'Résistance caractéristique du béton': 'Characteristic compressive strength of concrete',
+  'Limite d’élasticité des armatures': 'Yield strength of the reinforcement',
+  'Coefficient partiel du béton': 'Partial factor for concrete',
+  'Coefficient partiel de l’acier': 'Partial factor for steel',
+  'Effets à long terme en compression': 'Long-term effects on the compressive strength',
+  'Coefficient partiel du module': 'Partial factor for the modulus',
+  'Inclinaison de base des imperfections': 'Basic inclination of the imperfections',
+  'Rigidité relative minimale d’un encastrement': 'Minimum relative stiffness of a fixed end',
+  'Facteur c de la courbure nominale': 'Factor c of the nominal curvature',
+  'Coefficient de fluage final': 'Final creep coefficient',
+  'Rapport du moment quasi permanent au moment de calcul': 'Ratio of the quasi-permanent moment to the design moment',
+  'Éléments verticaux contribuant à l’effet total': 'Vertical members contributing to the total effect',
+  'Méthode du second ordre': 'Second-order method',
+  'Effort normal de calcul, compression positive': 'Design axial force, compression positive',
+  // Valeurs de texte.
+  rectangulaire: 'rectangular',
+  circulaire: 'circular',
+  'contreventé': 'braced',
+  'non contreventé': 'unbraced',
+  'encastré': 'fixed',
+  'articulé': 'pinned',
+  souple: 'flexible',
+  constante: 'constant',
+  parabolique: 'parabolic',
+  triangulaire: 'triangular',
+  'courbure nominale': 'nominal curvature',
+  'rigidité nominale': 'nominal stiffness',
+  // Calcul.
+  'Résistance de calcul du béton': 'Design compressive strength of concrete',
+  'Limite d’élasticité de calcul': 'Design yield strength',
+  'Aire de béton': 'Concrete area',
+  'Aire d’armatures': 'Reinforcement area',
+  'Longueur efficace': 'Effective length',
+  'Rayon de giration': 'Radius of gyration',
+  'Élancement': 'Slenderness',
+  'Effort normal réduit': 'Relative axial force',
+  'Taux mécanique d’armatures': 'Mechanical reinforcement ratio',
+  'Coefficient de fluage effectif': 'Effective creep coefficient',
+  'Coefficient A': 'Coefficient A',
+  'Coefficient B': 'Coefficient B',
+  'Coefficient C': 'Coefficient C',
+  'Élancement limite': 'Slenderness limit',
+  'Excentricité due aux imperfections': 'Eccentricity due to imperfections',
+  'Excentricité minimale': 'Minimum eccentricity',
+  'Moment du premier ordre, extrémité 1': 'First-order moment, end 1',
+  'Moment du premier ordre, extrémité 2': 'First-order moment, end 2',
+  'Moment équivalent du premier ordre': 'Equivalent first-order moment',
+  'Correction K_r': 'Correction K_r',
+  'Correction K_φ': 'Correction K_φ',
+  'Courbure 1/r (×10⁻⁶)': 'Curvature 1/r (×10⁻⁶)',
+  'Flèche du second ordre': 'Second-order deflection',
+  'Moment du second ordre': 'Second-order moment',
+  'Rigidité nominale': 'Nominal stiffness',
+  'Charge critique nominale': 'Nominal buckling load',
+  'Coefficient β': 'Coefficient β',
+  'Facteur d’amplification': 'Amplification factor',
+  'Moment de calcul': 'Design moment',
+  'Moment résistant sous N_Ed': 'Resisting moment under N_Ed',
+  'Position de l’axe neutre': 'Position of the neutral axis',
+  'Moment maximal': 'Maximum moment',
+  'Exposant de (5.39)': 'Exponent of (5.39)',
+  'Taux de la flexion déviée': 'Biaxial bending ratio',
+  'Résistance en compression centrée': 'Resistance to centred compression',
+  // Symbole en toutes lettres.
+  taux: 'ratio',
+};
+
+/** Axe en suffixe d'un libelle : « Longueur efficace (y) ». */
+const AXE_SUFFIXE = / \(([yz])\)$/;
+
+/**
+ * Traduit un libelle du classeur Excel (groupe, grandeur, symbole, valeur de texte,
+ * source, clause). Francais : rien n'est touche.
+ */
+export function phraseClasseur(texte: string): string {
+  if (langueCourante() !== 'en') return texte;
+  const exact = CLASSEUR[texte];
+  if (exact !== undefined) return exact;
+  const axe = AXE_SUFFIXE.exec(texte);
+  if (axe !== null) return `${phraseClasseur(texte.slice(0, axe.index))} (${axe[1]})`;
+  const flexionAutour = /^Flexion autour de ([yz])$/.exec(texte);
+  if (flexionAutour !== null) return `Bending about ${flexionAutour[1]}`;
+  const pdelta = /^Analyse P-delta autour de ([yz])$/.exec(texte);
+  if (pdelta !== null) return `P-delta analysis about ${pdelta[1]}`;
+  // Sources : « tableau 2.1N » -> « Table 2.1N » ; « §5.8.6(3) » -> « 5.8.6(3) ».
+  const tableau = /^tableau (.+)$/.exec(texte);
+  if (tableau !== null) return `Table ${tableau[1]}`;
+  if (texte.startsWith('§')) return texte.slice(1);
+  return phrase(texte);
+}
