@@ -7,7 +7,7 @@
 
 import { nombreAffiche, notationSvg } from 'aedificium-ui';
 import type { Axe, Beton, ResultatColonne, Section } from '../../src/index';
-import { barres, efforts, hauteurFlexion } from '../../src/index';
+import { barres, courbeNM } from '../../src/index';
 import { textes } from './textes';
 
 /** Nombre affiche : trois decimales au plus, sans zeros inutiles. */
@@ -36,16 +36,9 @@ export function dessinSection(s: Section): string {
   return `<svg class="schema-section" viewBox="0 0 ${T} ${T}" role="img" aria-label="${textes().dessins.coupe}">${forme}${pts}<line class="axe" x1="${marge / 2}" y1="${cy}" x2="${T - marge / 2}" y2="${cy}"/><line class="axe" x1="${cx}" y1="${marge / 2}" x2="${cx}" y2="${T - marge / 2}"/><text class="axe-nom" x="${T - marge / 2 + 2}" y="${cy - 4}">y</text><text class="axe-nom" x="${cx + 4}" y="${marge / 2 + 2}">z</text>${cotes}</svg>`;
 }
 
-/** Courbe d'interaction (M >= 0) par balayage de l'axe neutre (kN, kN.m). */
+/** Courbe d'interaction (M >= 0) par balayage de l'axe neutre (kN, kN.m), moteur béton commun. */
 export function courbeInteraction(s: Section, b: Beton, f_yd: number, axe: Axe): Array<{ N: number; M: number }> {
-  const H = hauteurFlexion(s, axe);
-  const pts: Array<{ N: number; M: number }> = [];
-  for (let k = 0; k <= 240; k++) {
-    const x = H * 10 ** (-3 + (6 * k) / 240);
-    const r = efforts(s, b, f_yd, axe, x);
-    pts.push({ N: r.N, M: Math.abs(r.M) });
-  }
-  return pts;
+  return courbeNM(s, b, f_yd, axe).map(({ N, M }) => ({ N, M }));
 }
 
 /** Diagramme N-M : une courbe par direction, et les points de calcul. */

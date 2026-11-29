@@ -12,7 +12,10 @@ import { casPoteaux, casSection } from './cas';
 const REF = JSON.parse(readFileSync(fileURLToPath(new URL('./reference.json', import.meta.url)), 'utf8'));
 
 /** Ecart relatif admis sur M_Rd, N_Rd et les taux (rapporte a la plus grande valeur du cas). */
-export const TOLERANCE = 2e-3;
+// Mesure au passage sur beton-ec2 : 3e-11 sur les rectangles, 4,6e-4 sur les cercles (polygone a 64 cotes
+// de meme aire que le cercle ; 256 cotes donnaient 2,4e-4 pour un calcul six fois plus lent).
+// Un taux cumule l ecart de M_Rd et celui de M_Ed (K_r depend de la section) : 1e-3.
+export const TOLERANCE = 1e-3;
 
 const proche = (a: number, b: number, echelle: number): boolean => Math.abs(a - b) <= TOLERANCE * Math.max(Math.abs(b), echelle);
 

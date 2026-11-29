@@ -5,23 +5,39 @@
  * Unites : N_Ed en kN (compression positive), M_Rd en kN.m, longueurs en mm,
  * contraintes en MPa.
  *
- * Methode : integration par bandes (beton, loi parabole-rectangle) et barres
- * discretes (acier a palier horizontal, beton deplace deduit). Diagramme des
- * deformations de la figure 6.1 : pivot B (epsilon_cu2 en fibre la plus
- * comprimee) tant que l'axe neutre est dans la section, pivot C au-dela.
- * Le palier horizontal de l'acier ne borne pas sa deformation : le pivot A
- * n'intervient pas.
+ * Le calcul de section est celui du moteur beton commun (beton-ec2,
+ * `verifyUniaxial` et `interactionCurveNM`) : loi parabole-rectangle, acier a
+ * palier horizontal sans limite de deformation (pas de pivot A), beton deplace
+ * par les barres deduit, pivot B puis pivot C (figure 6.1). Ce module ne fait
+ * que traduire la section du poteau dans son repere (fiche V0, lot N-M). Les
+ * valeurs du moteur d'origine sont figees dans tests/reference.
  */
 
+import {
+  circularSection,
+  interactionCurveNM,
+  rectangularSection,
+  verifyUniaxial,
+  type ConcreteMaterial,
+  type NormProfile,
+  type Section as SectionBeton,
+  type SteelMaterial,
+} from 'beton-ec2';
 import type { Beton } from '../materiaux/materiaux';
-import { contrainteAcier, contrainteBeton } from '../materiaux/materiaux';
+import { contrainteAcier, E_S } from '../materiaux/materiaux';
 import { fr } from '../norms/profil';
 import type { Axe, Section } from './geometrie';
-import { aireAcier, aireBeton, barres, coordonnee, hauteurFlexion, largeurA } from './geometrie';
+import { aireAcier, aireBeton, barres, coordonnee, hauteurFlexion } from './geometrie';
 
 const N_PAR_KN = 1000;
-const NMM_PAR_KNM = 1e6;
+/** Bandes d'integration du beton. */
 const BANDES = 400;
+/**
+ * Cotes du polygone qui represente une section circulaire. Son diametre est corrige pour que
+ * son aire soit celle du cercle : l'ecart residuel sur M_Rd est alors du second ordre.
+ */
+const COTES_CERCLE = 64;
+const DIAMETRE_EQUIVALENT = Math.sqrt((2 * Math.PI) / (COTES_CERCLE * Math.sin((2 * Math.PI) / COTES_CERCLE)));
 
 export interface EtatSection {
   /** Profondeur de l'axe neutre depuis la fibre la plus comprimee (mm). */
@@ -30,37 +46,34 @@ export interface EtatSection {
   M: number;
 }
 
-/** Deformation a la profondeur s depuis la fibre comprimee, pour un axe neutre a x (compression positive). */
-function deformation(b: Beton, H: number, x: number, s: number): number {
-  if (x <= H) return (b.epsCu2 * (x - s)) / x;
-  const sC = (1 - b.epsC2 / b.epsCu2) * H;
-  return (b.epsC2 * (x - s)) / (x - sC);
+/**
+ * Section du poteau dans le repere de beton-ec2 pour une flexion autour de `axe` : la fibre
+ * comprimee est en haut (z negatif), la coordonnee de flexion u devient z = -u.
+ * Les coefficients partiels sont deja dans f_cd et f_yd : le profil transmis vaut 1.
+ */
+function versBetonEc2(s: Section, b: Beton, f_yd: number, axe: Axe): { section: SectionBeton; norme: NormProfile } {
+  const concrete: ConcreteMaterial = {
+    fck: b.fck, gammaC: b.fck / b.fcd, alphaCc: 1, fcd: b.fcd, law: 'parabola-rectangle',
+    epsC2: b.epsC2, epsCu2: b.epsCu2, n: b.n,
+  };
+  const steel: SteelMaterial = { fyk: f_yd, gammaS: 1, Es: E_S, fyd: f_yd, epsYd: f_yd / E_S };
+  const rebars = barres(s).map((barre) => ({
+    y: axe === 'y' ? barre.y : barre.z,
+    z: -coordonnee(barre, axe),
+    area: barre.A,
+    steel,
+  }));
+  const norme: NormProfile = { name: 'colonne-ec2 (coefficients dans f_cd et f_yd)', gammaC: b.fck / b.fcd, gammaS: 1, alphaCc: 1, nBands: BANDES };
+  const section = s.forme === 'circulaire'
+    ? circularSection({ diameter: s.D * DIAMETRE_EQUIVALENT, concrete, rebars, segments: COTES_CERCLE })
+    : rectangularSection({ width: axe === 'y' ? s.b : s.h, height: hauteurFlexion(s, axe), concrete, rebars });
+  return { section, norme };
 }
 
-/** Efforts resultants (kN, kN.m autour du centre de gravite) pour un axe neutre a x. */
-export function efforts(s: Section, b: Beton, f_yd: number, axe: Axe, x: number): EtatSection {
-  const H = hauteurFlexion(s, axe);
-  const ds = H / BANDES;
-  let N = 0;
-  let M = 0;
-  for (let i = 0; i < BANDES; i++) {
-    const sMil = (i + 0.5) * ds;
-    const u = H / 2 - sMil;
-    const sigma = contrainteBeton(b, deformation(b, H, x, sMil));
-    const dF = sigma * largeurA(s, axe, u) * ds;
-    N += dF;
-    M += dF * u;
-  }
-  for (const barre of barres(s)) {
-    const u = coordonnee(barre, axe);
-    const eps = deformation(b, H, x, H / 2 - u);
-    // Le beton deplace par la barre est deduit : sans cela, l'acier comprime
-    // serait compte deux fois.
-    const dF = (contrainteAcier(f_yd, eps) - contrainteBeton(b, eps)) * barre.A;
-    N += dF;
-    M += dF * u;
-  }
-  return { x, N: N / N_PAR_KN, M: M / NMM_PAR_KNM };
+/** Courbe d'interaction N-M (M >= 0), balayage de l'axe neutre jusqu'a la compression centree (kN, kN.m). */
+export function courbeNM(s: Section, b: Beton, f_yd: number, axe: Axe, points = 241): Array<{ x: number; N: number; M: number }> {
+  const { section, norme } = versBetonEc2(s, b, f_yd, axe);
+  return interactionCurveNM(section, norme, { steps: points }).map((p) => ({ x: p.neutralAxisDepth, N: p.N, M: Math.abs(p.M) }));
 }
 
 /** Effort normal resistant en compression centree N_Rd,max = A_c f_cd + A_s sigma_s(epsilon_c2) (kN). */
@@ -96,15 +109,8 @@ export function momentResistant(s: Section, b: Beton, f_yd: number, axe: Axe, NE
   if (NEd < nMin) {
     throw new Error(`N_Ed = ${fr(NEd, 0)} kN dépasse la traction centrée résistante ${fr(nMin, 0)} kN.`);
   }
-  const H = hauteurFlexion(s, axe);
-  // N(x) est croissant : dichotomie sur log(x), de presque nul a tres grand.
-  let lo = Math.log(1e-4 * H);
-  let hi = Math.log(1e4 * H);
-  for (let k = 0; k < 200; k++) {
-    const mid = (lo + hi) / 2;
-    if (efforts(s, b, f_yd, axe, Math.exp(mid)).N < NEd) lo = mid;
-    else hi = mid;
-    if (hi - lo < 1e-10) break;
-  }
-  return efforts(s, b, f_yd, axe, Math.exp((lo + hi) / 2));
+  const { section, norme } = versBetonEc2(s, b, f_yd, axe);
+  const r = verifyUniaxial(section, { N: NEd, M: 0 }, norme);
+  if (!r.converged) throw new Error(`N_Ed = ${fr(NEd, 0)} kN : aucun équilibre de la section n'a été trouvé.`);
+  return { x: r.neutralAxisDepth, N: r.N_Rd, M: r.M_Rd };
 }
