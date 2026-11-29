@@ -13,6 +13,7 @@ import { courbeInteraction, dessinInteraction, dessinSection } from './dessins';
 import { avertissementsHtml, blocEntrees, blocs, lignesDevie, lignesDirection, lignesPDelta, messageDErreur, tableHtml, verdictHtml } from './vue';
 import { STYLES_TRACE } from './export';
 import { noteDuCalcul } from './note';
+import { GROUPE_TETE, nEdDepuisActions, phraseDuLien, sortiesDuPoteau } from './liens';
 import './style.css';
 
 definirLangue(langueDuDocument(document));
@@ -119,8 +120,26 @@ let etat: Etat | null = null;
 /** Feuilles de calcul d'un projet de la suite : la feuille est le releve des champs. */
 let barre: BarreFeuilles | null = null;
 
+/** N_Ed recu d'une autre feuille : champ en lecture seule et phrase de provenance, tant que le lien existe. */
+function majLienNEd(): void {
+  const champ = exige<HTMLInputElement>('[data-champ="ned"]');
+  const note = role('lien-ned');
+  const lien = barre?.lien(GROUPE_TETE) ?? null;
+  champ.readOnly = lien !== null;
+  note.hidden = lien === null;
+  if (lien !== null) {
+    try {
+      const { NEd, formule } = nEdDepuisActions(lien.valeur);
+      note.textContent = phraseDuLien(NEd, formule, lien.provenance);
+    } catch (e) {
+      note.textContent = String((e as Error).message);
+    }
+  }
+}
+
 function rafraichir(): void {
   barre?.signaler();
+  majLienNEd();
   const lecture = modeleDepuisChamps(valeursDesChamps());
   if (!lecture.ok) {
     montrer(zones.erreurSaisie, lecture.message);
@@ -229,6 +248,14 @@ barre = brancherFeuilles({
     }
     rafraichir();
   },
+  // Charges recues des poutres du projet, par action (fiche V0, T8).
+  groupes: [{ cle: GROUPE_TETE, libelle: document.documentElement.lang === 'en' ? 'Loads at the top' : 'Charges en tête', unite: 'kN' }],
+  appliquerLien: (_cle, valeur) => {
+    const champ = exige<HTMLInputElement>('[data-champ="ned"]');
+    champ.value = String(Math.round(nEdDepuisActions(valeur).NEd * 1000) / 1000);
+    rafraichir();
+  },
+  sorties: () => sortiesDuPoteau(barre?.lien(GROUPE_TETE)?.valeur ?? null),
 });
 
 rafraichir();
