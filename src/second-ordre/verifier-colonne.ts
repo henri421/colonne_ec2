@@ -11,6 +11,7 @@
  */
 
 import type { DonneesColonne, DonneesDirection, ResultatColonne, ResultatDirection } from '../domaines/resultat';
+import { dispositionsPoteau } from 'beton-ec2';
 import type { ProfilEc2 } from '../norms/profil';
 import { exigerPositif, fr, tauxFr, verifierProfil } from '../norms/profil';
 import { beton, fyd as fydDe, type Beton } from '../materiaux/materiaux';
@@ -246,5 +247,28 @@ export function verifierColonne(d: DonneesColonne, profil: ProfilEc2): ResultatC
     verdict = tauxMax <= 1 ? 'conforme' : 'non-conforme';
     motif = `Taux maximal ${tauxFr(tauxMax)} : M_Ed / M_Rd = ${tauxFr(y.taux)} autour de y, ${tauxFr(z.taux)} autour de z${devie.taux === null ? '' : `, flexion déviée ${tauxFr(devie.taux)}`}.`;
   }
-  return { verdict, motif, methode: d.methode, N_Ed: d.N_Ed, N_Rd_max, y, z, devie, avertissements: ctx.avert };
+  const s = d.section;
+  const geometrie =
+    s.forme === 'circulaire'
+      ? { forme: 'circulaire' as const, D: s.D, n: s.n }
+      : { forme: 'rectangulaire' as const, b: s.b, h: s.h, nb: s.nb, nh: s.nh, dPrime: s.enrobageAxe };
+  const dispositions = dispositionsPoteau(
+    {
+      geometrie,
+      phiLong: s.phi,
+      NEd: d.N_Ed,
+      fyd: f_yd,
+      cadres: d.cadres ?? null,
+    },
+    {
+      phiMinLong: profil.phi_min_long.valeur,
+      coefNEd: profil.k_As_N.valeur,
+      rhoMin: profil.rho_min.valeur,
+      rhoMax: profil.rho_max.valeur,
+      rhoMaxRecouvrement: profil.rho_max_recouvrement.valeur,
+      kSclt: profil.k_sclt.valeur,
+      sCltAbsolu: profil.s_clt_abs.valeur,
+    },
+  );
+  return { verdict, motif, methode: d.methode, N_Ed: d.N_Ed, N_Rd_max, y, z, devie, avertissements: ctx.avert, dispositions };
 }

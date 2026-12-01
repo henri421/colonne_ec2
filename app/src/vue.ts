@@ -98,6 +98,14 @@ export function lignesVerdict(r: ResultatColonne): LigneResultat[] {
   ];
 }
 
+/** Constats du §9.5 : une ligne par constat, avec sa clause, sa regle, et ✓ ou ✗. */
+export function lignesDispositions(r: ResultatColonne): LigneResultat[] {
+  const regles = textes().dispositions.regles;
+  return r.dispositions.constats.map((c) =>
+    L(c.grandeur, `§${c.article} ${regles[c.article] ?? ''}`.trim(), `${aff(c.valeur, 2)} ${c.sens === 'min' ? '≥' : '≤'} ${aff(c.limite, 2)}${c.ok ? ' ✓' : ' ✗'}`)
+  );
+}
+
 export function blocs(r: ResultatColonne): BlocResultat[] {
   const b = textes().blocs;
   return [
@@ -107,6 +115,7 @@ export function blocs(r: ResultatColonne): BlocResultat[] {
     { titre: b.pDeltaZ, lignes: lignesPDelta(r.z), note: null },
     { titre: b.devie, lignes: lignesDevie(r), note: null },
     { titre: b.verdict, lignes: lignesVerdict(r), note: phrase(r.motif) },
+    { titre: b.dispositions, lignes: lignesDispositions(r), note: null },
   ];
 }
 

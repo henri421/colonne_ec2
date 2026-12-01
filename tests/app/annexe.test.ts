@@ -16,7 +16,8 @@ describe('profil luxembourgeois', () => {
     const rec = ec2Recommande();
     expect(lu.alpha_cc.valeur).toBe(0.85);
     expect(lu.alpha_cc.source).toMatch(/^ILNAS-EN 1992-1-1\/AN-LU:2020, 3\.1\.6\(1\)P : valeur présumée/);
-    for (const k of COEFS.filter((c) => c !== 'alpha_cc')) {
+    // alpha_cc, phi_min_long et k_sclt : ecarts de la table AN_LU (aedificium-ui v1.23.3).
+    for (const k of COEFS.filter((c) => !['alpha_cc', 'phi_min_long', 'k_sclt'].includes(c))) {
       expect(lu[k].valeur).toBe(rec[k].valeur);
       expect(lu[k].source).toMatch(/AN-LU:2020.*recommandée présumée retenue/);
     }

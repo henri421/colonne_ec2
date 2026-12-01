@@ -28,6 +28,20 @@ export interface ProfilEc2 {
   k_min: ValeurSourcee;
   /** Facteur c de la courbure nominale, §5.8.8.2(4) (10, environ pi^2). */
   c_courbure: ValeurSourcee;
+  /** Diametre minimal des barres longitudinales, mm, §9.5.2(1). */
+  phi_min_long: ValeurSourcee;
+  /** Aire minimale d'armatures longitudinales par effort normal, §9.5.2(2). */
+  k_As_N: ValeurSourcee;
+  /** Taux minimal d'armatures longitudinales, §9.5.2(2). */
+  rho_min: ValeurSourcee;
+  /** Taux maximal d'armatures longitudinales, §9.5.2(3). */
+  rho_max: ValeurSourcee;
+  /** Taux maximal en zone de recouvrement, §9.5.2(3). */
+  rho_max_recouvrement: ValeurSourcee;
+  /** Facteur k de l'espacement maximal des cadres, §9.5.3(3). */
+  k_sclt: ValeurSourcee;
+  /** Espacement absolu maximal des cadres, mm, §9.5.3(3). */
+  s_clt_abs: ValeurSourcee;
 }
 
 export function verifierProfil(p: ProfilEc2): void {
@@ -56,6 +70,13 @@ export function ec2Recommande(): ProfilEc2 {
     theta_0: { valeur: 1 / 200, source: `${EN}, §5.2(5)` },
     k_min: { valeur: 0.1, source: `${EN}, §5.8.3.2(3) note` },
     c_courbure: { valeur: 10, source: `${EN}, §5.8.8.2(4)` },
+    phi_min_long: { valeur: 8, source: `${EN}, §9.5.2(1)` },
+    k_As_N: { valeur: 0.1, source: `${EN}, §9.5.2(2)` },
+    rho_min: { valeur: 0.002, source: `${EN}, §9.5.2(2)` },
+    rho_max: { valeur: 0.04, source: `${EN}, §9.5.2(3)` },
+    rho_max_recouvrement: { valeur: 0.08, source: `${EN}, §9.5.2(3)` },
+    k_sclt: { valeur: 20, source: `${EN}, §9.5.3(3)` },
+    s_clt_abs: { valeur: 400, source: `${EN}, §9.5.3(3)` },
   };
 }
 

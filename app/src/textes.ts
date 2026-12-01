@@ -61,6 +61,18 @@ const FR = {
     devie: 'Flexion déviée (§5.8.9)',
     verdict: 'Verdict',
     donnees: 'Données',
+    dispositions: 'Dispositions constructives (§9.5)',
+  },
+  dispositions: {
+    regles: {
+      '9.5.1': 'rapport h/b maximal',
+      '9.5.2(1)': 'diamètre minimal des barres longitudinales',
+      '9.5.2(2)': 'aire minimale d’armatures',
+      '9.5.2(3)': 'aire maximale d’armatures',
+      '9.5.2(4)': 'nombre minimal de barres',
+      '9.5.3(1)': 'diamètre minimal des cadres',
+      '9.5.3(3)': 'espacement maximal des cadres',
+    } as Record<string, string>,
   },
   entrees: {
     section: 'section',
@@ -114,6 +126,13 @@ const FR = {
       theta_0: 'inclinaison de base des imperfections',
       k_min: 'rigidité relative minimale d’un encastrement',
       c_courbure: 'facteur c de la courbure nominale',
+      phi_min_long: 'diamètre minimal des barres longitudinales, mm',
+      k_As_N: 'A_s,min/N, aire minimale d’armatures par effort normal',
+      rho_min: 'ρ_min, taux minimal d’armatures longitudinales',
+      rho_max: 'ρ_max, taux maximal d’armatures longitudinales',
+      rho_max_recouvrement: 'ρ_max en zone de recouvrement',
+      k_sclt: 'k, facteur de l’espacement maximal des cadres',
+      s_clt_abs: 's_cl,tmax, espacement absolu maximal des cadres, mm',
     } as Record<string, string>,
     secondOrdreFluage: 'Second ordre et fluage',
     elementsVerticaux: "éléments verticaux contribuant à l'effet total (§5.2(5))",
@@ -186,6 +205,18 @@ const EN: Textes = {
     devie: 'Biaxial bending (5.8.9)',
     verdict: 'Verdict',
     donnees: 'Data',
+    dispositions: 'Detailing rules (§9.5)',
+  },
+  dispositions: {
+    regles: {
+      '9.5.1': 'maximum ratio h/b',
+      '9.5.2(1)': 'minimum diameter of longitudinal bars',
+      '9.5.2(2)': 'minimum reinforcement area',
+      '9.5.2(3)': 'maximum reinforcement area',
+      '9.5.2(4)': 'minimum number of bars',
+      '9.5.3(1)': 'minimum diameter of links',
+      '9.5.3(3)': 'maximum spacing of links',
+    },
   },
   entrees: {
     section: 'section',
@@ -239,6 +270,13 @@ const EN: Textes = {
       theta_0: 'basic inclination of imperfections',
       k_min: 'minimum relative stiffness of a restraint',
       c_courbure: 'factor c of the nominal curvature',
+      phi_min_long: 'minimum diameter of longitudinal bars, mm',
+      k_As_N: 'A_s,min/N, minimum steel area per axial force',
+      rho_min: 'ρ_min, minimum longitudinal reinforcement ratio',
+      rho_max: 'ρ_max, maximum longitudinal reinforcement ratio',
+      rho_max_recouvrement: 'ρ_max in lap splice zones',
+      k_sclt: 'k, factor for the maximum spacing of links',
+      s_clt_abs: 's_cl,tmax, absolute maximum spacing of links, mm',
     },
     secondOrdreFluage: 'Second order and creep',
     elementsVerticaux: 'vertical members contributing to the total effect (5.2(5))',
@@ -317,6 +355,7 @@ const EXACTES: Record<string, string> = {
   "moment d'extrémité M_02 + N × e_i": 'end moment M_02 + N × e_i',
   'M_0Ed x amplification, rigidité nominale (5.28)': 'M_0Ed x amplification, nominal stiffness (5.28)',
   'instable : N_Ed >= N_B': 'unstable: N_Ed >= N_B',
+  'Cadres non saisis : 9.5.3(1) et 9.5.3(3) non vérifiés.': 'Links not entered: 9.5.3(1) and 9.5.3(3) not checked.',
 };
 
 /**
@@ -372,6 +411,14 @@ export const phrase = traducteur(EXACTES, [
   [/^N_Ed = (.+) kN dépasse la compression centrée résistante N_Rd,max = (.+) kN\.$/, 'N_Ed = $1 kN exceeds the resistance to centred compression N_Rd,max = $2 kN.'],
   [/^N_Ed = (.+) kN dépasse la traction centrée résistante (.+) kN\.$/, 'N_Ed = $1 kN exceeds the resistance to centred tension $2 kN.'],
   [/^EN 1992-1-1:2004, valeur recommandée, (?:tableau )?(.+)$/, (_t, c: string) => `EN 1992-1-1:2004, recommended value, ${c.startsWith('§') ? c.slice(1) : `Table ${c}`}`],
+  [
+    /^9\.5\.3\(4\) : près des poutres et des dalles, et aux recouvrements de phi > 14 mm, s_cl,t doit rester inférieur à 0,6 s_cl,tmax = (.+) mm\.$/,
+    (_t, v: string) => `9.5.3(4): near beams and slabs, and at laps for phi > 14 mm, s_cl,t must stay below 0.6 s_cl,tmax = ${v.replace(',', '.')} mm.`,
+  ],
+  [
+    /^9\.5\.3\(6\) : une barre se trouve à (.+) mm d'une barre maintenue \(au plus 150 mm\) ; épingles ou cadres intermédiaires à prévoir, non saisis\.$/,
+    (_t, v: string) => `9.5.3(6): a bar lies ${v.replace(',', '.')} mm from a restrained bar (at most 150 mm); intermediate links or cross-ties to be provided, not entered.`,
+  ],
 ]);
 
 /** Libelles du classeur Excel (`src/formules.ts`), sans le suffixe d'axe « (y) » ou « (z) ». */

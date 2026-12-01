@@ -6,6 +6,7 @@
  */
 
 export * from './domaines/resultat';
+export type { ResultatPoteau95, ConstatPoteau95 } from 'beton-ec2';
 export { ec2Recommande, verifierProfil, type ProfilEc2, type ValeurSourcee } from './norms/profil';
 export { beton, contrainteBeton, contrainteAcier, fyd, E_S, type Beton } from './materiaux/materiaux';
 export {

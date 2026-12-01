@@ -5,6 +5,7 @@
  * en kN.m, contraintes en MPa, rigidites en kN.m2.
  */
 
+import type { ResultatPoteau95 } from 'beton-ec2';
 import type { Axe, Section } from '../section/geometrie';
 
 /** Condition d'extremite pour la longueur efficace, §5.8.3.2(3). */
@@ -76,6 +77,8 @@ export interface DonneesColonne {
   /** Nombre d'elements verticaux contribuant a l'effet total, m (§5.2(5)) ; 1 pour un element isole. */
   m: number;
   methode: 'courbure-nominale' | 'rigidite-nominale';
+  /** Cadres (mm) pour les dispositions du §9.5 ; absent ou null : non saisis. */
+  cadres?: { phi: number; s: number } | null;
 }
 
 export type OrigineCoefficient = 'calcule' | 'impose-par-la-norme' | 'defaut';
@@ -143,4 +146,6 @@ export interface ResultatColonne {
     taux: number | null;
   };
   avertissements: string[];
+  /** Dispositions constructives, EN 1992-1-1 §9.5 : sans effet sur le verdict. */
+  dispositions: ResultatPoteau95;
 }

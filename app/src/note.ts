@@ -62,6 +62,8 @@ export function verificationsDeLaNote(r: ResultatColonne): VerificationNote[] {
     { nom: t.flexionZ, clause: t.clauseFlexion, taux: r.z.taux, ok: Number.isFinite(r.z.taux) && r.z.taux <= 1 },
   ];
   if (r.devie.taux !== null) v.push({ nom: t.flexionDeviee, clause: t.clauseDeviee, taux: r.devie.taux, ok: r.devie.taux <= 1 });
+  const regles = textes().dispositions.regles;
+  for (const c of r.dispositions.constats) v.push({ nom: regles[c.article] ?? c.article, clause: '§' + c.article, taux: null, ok: c.ok });
   return v;
 }
 
@@ -78,7 +80,7 @@ export function noteDuCalcul(
 ): NoteDeCalcul {
   const t = textes().note;
   const [section, materiaux, , fluage, methode] = blocEntrees(m).lignes;
-  const [flexY, flexZ, pdY, pdZ, devie, verdict] = blocs(r);
+  const [flexY, flexZ, pdY, pdZ, devie, verdict, dispositions] = blocs(r);
 
   return {
     cartouche: {
@@ -114,9 +116,14 @@ export function noteDuCalcul(
         { type: 'bloc', bloc: devie },
         // Du bloc Verdict de l'ecran, la note ne garde que N_Rd,max.
         bloc(t.compression, verdict.lignes.filter((l) => l.symbole === 'N_Rd,max')),
+        { type: 'bloc', bloc: dispositions },
       ],
     },
     verifications: verificationsDeLaNote(r),
-    avertissements: [...(m.annexe === 'lu' ? [avertissementAnnexeLu()].filter((a) => a !== '') : []), ...r.avertissements.map(phrase)],
+    avertissements: [
+      ...(m.annexe === 'lu' ? [avertissementAnnexeLu()].filter((a) => a !== '') : []),
+      ...r.avertissements.map(phrase),
+      ...r.dispositions.avertissements.map(phrase),
+    ],
   };
 }

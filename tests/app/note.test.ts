@@ -94,7 +94,7 @@ describe('sections', () => {
   it('hypotheses : profil, methode, fluage, m, liste', () => {
     const h = calculer(DEFAUT).note.sections.hypotheses ?? [];
     expect(h.some((e) => e.type === 'texte' && e.texte.includes(P.nom))).toBe(true);
-    expect(symboles(h)).toEqual(['gamma_C', 'gamma_S', 'alpha_cc', 'gamma_cE', 'theta_0', 'k_min', 'c', 'méthode', 'phi(inf, t0)', 'm']);
+    expect(symboles(h)).toEqual(['gamma_C', 'gamma_S', 'alpha_cc', 'gamma_cE', 'theta_0', 'k_min', 'c', 'phi_min', 'A_s,min/N', 'rho_min', 'rho_max', 'rho_max,rec', 'k', 's_cl,tmax', 'méthode', 'phi(inf, t0)', 'm']);
     expect(h.flatMap((e) => (e.type === 'liste' ? [e.items] : []))).toEqual([HYPOTHESES_NOTE]);
   });
 
@@ -122,6 +122,7 @@ describe('calculs', () => {
       'Analyse P-delta, autour de z',
       'Flexion déviée (§5.8.9)',
       'Compression centrée',
+      'Dispositions constructives (§9.5)',
     ]);
   });
 
@@ -143,7 +144,7 @@ describe('calculs', () => {
 
   it('avertissements du noyau repris', () => {
     const { r, note } = calculer(INSTABLE);
-    expect(note.avertissements).toEqual(r.avertissements);
+    expect(note.avertissements).toEqual([...r.avertissements, ...r.dispositions.avertissements]);
   });
 });
 
@@ -155,9 +156,12 @@ describe('conclusions', () => {
         ['Flexion autour de y', r.y.taux],
         ['Flexion autour de z', r.z.taux],
       ]);
-      expect(note.verifications).toHaveLength(r.devie.taux === null ? 2 : 3);
+      // Resistance (2 ou 3 lignes avec taux), puis un constat sans taux par regle du §9.5.
+      const n = r.devie.taux === null ? 2 : 3;
+      expect(note.verifications).toHaveLength(n + r.dispositions.constats.length);
+      expect(note.verifications.slice(n).every((v) => v.taux === null)).toBe(true);
       if (r.devie.taux !== null) expect(note.verifications[2]).toEqual({ nom: 'Flexion déviée', clause: '§5.8.9, (5.39)', taux: r.devie.taux, ok: r.devie.taux <= 1 });
-      expect(note.verifications.every((v) => v.ok)).toBe(r.verdict === 'conforme');
+      expect(note.verifications.slice(0, n).every((v) => v.ok)).toBe(r.verdict === 'conforme');
     });
   }
 

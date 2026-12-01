@@ -53,6 +53,9 @@ export interface ModeleSaisie {
   annexe: AnnexeNationale;
   /** Coefficients de l'annexe, preremplis et modifiables. */
   coefs: Coefs;
+  /** Diametre des cadres (mm) et espacement s_cl,t (mm) ; null, null : non saisis. */
+  phiCadre: number | null;
+  sCadre: number | null;
 }
 
 export type Lecture = { ok: true; modele: ModeleSaisie } | { ok: false; message: string };
@@ -95,6 +98,8 @@ export function modeleParDefaut(): ModeleSaisie {
     z: dir(20, 20),
     annexe: 'recommande',
     coefs: coefsDeLAnnexe('recommande'),
+    phiCadre: 8,
+    sCadre: 240,
   };
 }
 
@@ -113,6 +118,15 @@ function nombre(v: Record<string, string>, nom: string, requis: boolean, repli: 
     return repli;
   }
   return x;
+}
+
+/** Cadres : les deux champs vides valent non saisis ; un seul vide est refuse. */
+function lireCadres(v: Record<string, string>): { phi: number | null; s: number | null } {
+  const phi = lireNombre(v['phi_cadre'] ?? '');
+  const s = lireNombre(v['s_cadre'] ?? '');
+  if (phi === null && s === null) return { phi: null, s: null };
+  if (phi === null || s === null) throw new ErreurDeSaisie(textes().messages.nombreAttendu);
+  return { phi, s };
 }
 
 const MAINTIENS = ['encastre', 'articule', 'souple'] as const;
@@ -143,6 +157,7 @@ export function modeleDepuisChamps(v: Record<string, string>): Lecture {
   try {
     const forme = choix(v, 'forme', ['rectangulaire', 'circulaire'] as const);
     const rect = forme === 'rectangulaire';
+    const cadres = lireCadres(v);
     return {
       ok: true,
       modele: {
@@ -167,6 +182,8 @@ export function modeleDepuisChamps(v: Record<string, string>): Lecture {
         z: lireDirection(v, 'z', d.z),
         annexe: lireAnnexe(v['annexe']),
         coefs: Object.fromEntries(COEFS.map((k) => [k, nombre(v, `coef_${k}`, true, d.coefs[k])])) as Coefs,
+        phiCadre: cadres.phi,
+        sCadre: cadres.s,
       },
     };
   } catch (e) {
@@ -213,6 +230,8 @@ export function champsDepuisModele(m: ModeleSaisie): Record<string, string> {
     ...dir('z', m.z),
     annexe: m.annexe,
     ...Object.fromEntries(COEFS.map((k) => [`coef_${k}`, n(m.coefs[k])])),
+    phi_cadre: m.phiCadre === null ? '' : n(m.phiCadre),
+    s_cadre: m.sCadre === null ? '' : n(m.sCadre),
   };
 }
 
@@ -255,5 +274,6 @@ export function donneesDepuisModele(m: ModeleSaisie): DonneesColonne {
     rapportQuasiPermanent: m.rapport,
     m: m.m,
     methode: m.methode,
+    cadres: m.phiCadre !== null && m.sCadre !== null ? { phi: m.phiCadre, s: m.sCadre } : null,
   };
 }

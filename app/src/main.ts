@@ -159,7 +159,7 @@ function rafraichir(): void {
     const svgInter = dessinInteraction({ y: courbeInteraction(s, b, f, 'y'), z: courbeInteraction(s, b, f, 'z') }, r);
     zones.verdict.innerHTML = verdictHtml(r);
     const annexe = m.annexe === 'lu' ? [avertissementAnnexeLu()].filter((a) => a !== '') : [];
-    zones.avertissements.innerHTML = avertissementsHtml([...annexe, ...r.avertissements]);
+    zones.avertissements.innerHTML = avertissementsHtml([...annexe, ...r.avertissements, ...r.dispositions.avertissements]);
     zones.section.innerHTML = svgSection;
     zones.interaction.innerHTML = svgInter;
     zones.dirY.innerHTML = tableHtml(lignesDirection(r.y));
