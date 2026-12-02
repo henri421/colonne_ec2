@@ -39,71 +39,71 @@
         <form id="formulaire" autocomplete="off">
           <fieldset>
             <legend>Section</legend>
-            <label><span>Forme</span>
+            <label><span data-aide="forme">Forme</span>
               <select data-champ="forme">
                 <option value="rectangulaire">rectangulaire</option>
                 <option value="circulaire">circulaire</option>
               </select>
             </label>
             <div class="groupe" data-groupe="rectangulaire">
-              <label><span>b, selon y (mm)</span><input type="text" inputmode="decimal" data-champ="b" /></label>
-              <label><span>h, selon z (mm)</span><input type="text" inputmode="decimal" data-champ="h" /></label>
-              <label><span>Barres par face parallèle à b</span><input type="text" inputmode="decimal" data-champ="nb" /></label>
-              <label><span>Barres par face parallèle à h</span><input type="text" inputmode="decimal" data-champ="nh" /></label>
+              <label><span data-aide="b">b, selon y (mm)</span><input type="text" inputmode="decimal" data-champ="b" /></label>
+              <label><span data-aide="h">h, selon z (mm)</span><input type="text" inputmode="decimal" data-champ="h" /></label>
+              <label><span data-aide="nb">Barres par face parallèle à b</span><input type="text" inputmode="decimal" data-champ="nb" /></label>
+              <label><span data-aide="nh">Barres par face parallèle à h</span><input type="text" inputmode="decimal" data-champ="nh" /></label>
             </div>
             <div class="groupe" data-groupe="circulaire">
-              <label><span>D (mm)</span><input type="text" inputmode="decimal" data-champ="D" /></label>
-              <label><span>Nombre de barres</span><input type="text" inputmode="decimal" data-champ="n" /></label>
+              <label><span data-aide="D">D (mm)</span><input type="text" inputmode="decimal" data-champ="D" /></label>
+              <label><span data-aide="n">Nombre de barres</span><input type="text" inputmode="decimal" data-champ="n" /></label>
             </div>
-            <label><span>&phi; des barres (mm)</span><input type="text" inputmode="decimal" data-champ="phi" /></label>
-            <label><span>d', parement à l'axe des barres (mm)</span><input type="text" inputmode="decimal" data-champ="enrobage" /></label>
-            <label><span>&phi; des cadres (mm)</span><input type="text" inputmode="decimal" data-champ="phi_cadre" /></label>
-            <label><span>s<sub>cl,t</sub>, espacement des cadres (mm)</span><input type="text" inputmode="decimal" data-champ="s_cadre" /></label>
+            <label><span data-aide="phi">&phi; des barres (mm)</span><input type="text" inputmode="decimal" data-champ="phi" /></label>
+            <label><span data-aide="enrobage">d', parement à l'axe des barres (mm)</span><input type="text" inputmode="decimal" data-champ="enrobage" /></label>
+            <label><span data-aide="phi_cadre">&phi; des cadres (mm)</span><input type="text" inputmode="decimal" data-champ="phi_cadre" /></label>
+            <label><span data-aide="s_cadre">s<sub>cl,t</sub>, espacement des cadres (mm)</span><input type="text" inputmode="decimal" data-champ="s_cadre" /></label>
           </fieldset>
 
           <fieldset>
             <legend>Matériaux et effort</legend>
-            <label><span>f<sub>ck</sub> (MPa)</span><input type="text" inputmode="decimal" data-champ="fck" /></label>
-            <label><span>f<sub>yk</sub> (MPa)</span><input type="text" inputmode="decimal" data-champ="fyk" /></label>
-            <label><span>Loi de l’acier</span>
+            <label><span data-aide="fck">f<sub>ck</sub> (MPa)</span><input type="text" inputmode="decimal" data-champ="fck" /></label>
+            <label><span data-aide="fyk">f<sub>yk</sub> (MPa)</span><input type="text" inputmode="decimal" data-champ="fyk" /></label>
+            <label><span data-aide="branche_acier">Loi de l’acier</span>
               <select data-champ="branche_acier">
                 <option value="horizontale">palier horizontal (§3.2.7(2) b))</option>
                 <option value="inclinee">branche inclinée (§3.2.7(2) a))</option>
               </select>
             </label>
-            <label><span>k = f<sub>t</sub> / f<sub>y</sub>, branche inclinée (-)</span><input type="text" inputmode="decimal" data-champ="k_acier" /></label>
-            <label><span>ε<sub>uk</sub>, allongement sous charge maximale (‰)</span><input type="text" inputmode="decimal" data-champ="eps_uk" /></label>
-            <label><span>Longueur libre l (m)</span><input type="text" inputmode="decimal" data-champ="l" /></label>
-            <label><span>N<sub>Ed</sub>, compression (kN)</span><input type="text" inputmode="decimal" data-champ="ned" /></label>
+            <label><span data-aide="k_acier">k = f<sub>t</sub> / f<sub>y</sub>, branche inclinée (-)</span><input type="text" inputmode="decimal" data-champ="k_acier" /></label>
+            <label><span data-aide="eps_uk">ε<sub>uk</sub>, allongement sous charge maximale (‰)</span><input type="text" inputmode="decimal" data-champ="eps_uk" /></label>
+            <label><span data-aide="l">Longueur libre l (m)</span><input type="text" inputmode="decimal" data-champ="l" /></label>
+            <label><span data-aide="ned">N<sub>Ed</sub>, compression (kN)</span><input type="text" inputmode="decimal" data-champ="ned" /></label>
             <p class="note" data-role="lien-ned" hidden></p>
-            <label><span>m, éléments contribuant (§5.2(5))</span><input type="text" inputmode="decimal" data-champ="m" /></label>
+            <label><span data-aide="m">m, éléments contribuant (§5.2(5))</span><input type="text" inputmode="decimal" data-champ="m" /></label>
           </fieldset>
 
           <fieldset>
             <legend>Annexe nationale et coefficients</legend>
-            <label><span>Annexe nationale</span><select data-champ="annexe"></select></label>
-            <label><span>γ<sub>C</sub> (tableau 2.1N)</span><input type="text" inputmode="decimal" data-champ="coef_gamma_C" /></label>
-            <label><span>γ<sub>S</sub> (tableau 2.1N)</span><input type="text" inputmode="decimal" data-champ="coef_gamma_S" /></label>
-            <label><span>α<sub>cc</sub> (§3.1.6(1)P)</span><input type="text" inputmode="decimal" data-champ="coef_alpha_cc" /></label>
-            <label><span>γ<sub>cE</sub> (§5.8.6(3))</span><input type="text" inputmode="decimal" data-champ="coef_gamma_cE" /></label>
-            <label><span>θ<sub>0</sub> (§5.2(5))</span><input type="text" inputmode="decimal" data-champ="coef_theta_0" /></label>
-            <label><span>k minimal d’un encastrement (§5.8.3.2(3))</span><input type="text" inputmode="decimal" data-champ="coef_k_min" /></label>
-            <label><span>c, courbure nominale (§5.8.8.2(4))</span><input type="text" inputmode="decimal" data-champ="coef_c_courbure" /></label>
-            <label><span>diamètre minimal des barres longitudinales, mm (§9.5.2(1))</span><input type="text" inputmode="decimal" data-champ="coef_phi_min_long" /></label>
-            <label><span>A<sub>s,min</sub>/N, aire minimale d’armatures par effort normal (§9.5.2(2))</span><input type="text" inputmode="decimal" data-champ="coef_k_As_N" /></label>
-            <label><span>ρ<sub>min</sub>, taux minimal d’armatures longitudinales (§9.5.2(2))</span><input type="text" inputmode="decimal" data-champ="coef_rho_min" /></label>
-            <label><span>ρ<sub>max</sub>, taux maximal d’armatures longitudinales (§9.5.2(3))</span><input type="text" inputmode="decimal" data-champ="coef_rho_max" /></label>
-            <label><span>ρ<sub>max</sub> en zone de recouvrement (§9.5.2(3))</span><input type="text" inputmode="decimal" data-champ="coef_rho_max_recouvrement" /></label>
-            <label><span>k, facteur de l’espacement maximal des cadres (§9.5.3(3))</span><input type="text" inputmode="decimal" data-champ="coef_k_sclt" /></label>
-            <label><span>s<sub>cl,tmax</sub>, espacement absolu maximal des cadres, mm (§9.5.3(3))</span><input type="text" inputmode="decimal" data-champ="coef_s_clt_abs" /></label>
-            <label><span>r = ε<sub>ud</sub> / ε<sub>uk</sub>, branche inclinée de l’acier (§3.2.7(2) note 1)</span><input type="text" inputmode="decimal" data-champ="coef_r_eps_ud" /></label>
+            <label><span data-aide="annexe">Annexe nationale</span><select data-champ="annexe"></select></label>
+            <label><span data-aide="coef_gamma_C">γ<sub>C</sub> (tableau 2.1N)</span><input type="text" inputmode="decimal" data-champ="coef_gamma_C" /></label>
+            <label><span data-aide="coef_gamma_S">γ<sub>S</sub> (tableau 2.1N)</span><input type="text" inputmode="decimal" data-champ="coef_gamma_S" /></label>
+            <label><span data-aide="coef_alpha_cc">α<sub>cc</sub> (§3.1.6(1)P)</span><input type="text" inputmode="decimal" data-champ="coef_alpha_cc" /></label>
+            <label><span data-aide="coef_gamma_cE">γ<sub>cE</sub> (§5.8.6(3))</span><input type="text" inputmode="decimal" data-champ="coef_gamma_cE" /></label>
+            <label><span data-aide="coef_theta_0">θ<sub>0</sub> (§5.2(5))</span><input type="text" inputmode="decimal" data-champ="coef_theta_0" /></label>
+            <label><span data-aide="coef_k_min">k minimal d’un encastrement (§5.8.3.2(3))</span><input type="text" inputmode="decimal" data-champ="coef_k_min" /></label>
+            <label><span data-aide="coef_c_courbure">c, courbure nominale (§5.8.8.2(4))</span><input type="text" inputmode="decimal" data-champ="coef_c_courbure" /></label>
+            <label><span data-aide="coef_phi_min_long">diamètre minimal des barres longitudinales, mm (§9.5.2(1))</span><input type="text" inputmode="decimal" data-champ="coef_phi_min_long" /></label>
+            <label><span data-aide="coef_k_As_N">A<sub>s,min</sub>/N, aire minimale d’armatures par effort normal (§9.5.2(2))</span><input type="text" inputmode="decimal" data-champ="coef_k_As_N" /></label>
+            <label><span data-aide="coef_rho_min">ρ<sub>min</sub>, taux minimal d’armatures longitudinales (§9.5.2(2))</span><input type="text" inputmode="decimal" data-champ="coef_rho_min" /></label>
+            <label><span data-aide="coef_rho_max">ρ<sub>max</sub>, taux maximal d’armatures longitudinales (§9.5.2(3))</span><input type="text" inputmode="decimal" data-champ="coef_rho_max" /></label>
+            <label><span data-aide="coef_rho_max_recouvrement">ρ<sub>max</sub> en zone de recouvrement (§9.5.2(3))</span><input type="text" inputmode="decimal" data-champ="coef_rho_max_recouvrement" /></label>
+            <label><span data-aide="coef_k_sclt">k, facteur de l’espacement maximal des cadres (§9.5.3(3))</span><input type="text" inputmode="decimal" data-champ="coef_k_sclt" /></label>
+            <label><span data-aide="coef_s_clt_abs">s<sub>cl,tmax</sub>, espacement absolu maximal des cadres, mm (§9.5.3(3))</span><input type="text" inputmode="decimal" data-champ="coef_s_clt_abs" /></label>
+            <label><span data-aide="coef_r_eps_ud">r = ε<sub>ud</sub> / ε<sub>uk</sub>, branche inclinée de l’acier (§3.2.7(2) note 1)</span><input type="text" inputmode="decimal" data-champ="coef_r_eps_ud" /></label>
           </fieldset>
 
           <fieldset>
             <legend>Fluage et méthode</legend>
-            <label><span>&phi;(&infin;, t<sub>0</sub>) (-)</span><input type="text" inputmode="decimal" data-champ="phi_inf" /></label>
-            <label><span>M<sub>0Eqp</sub> / M<sub>0Ed</sub> (-)</span><input type="text" inputmode="decimal" data-champ="rapport" /></label>
-            <label><span>Méthode</span>
+            <label><span data-aide="phi_inf">&phi;(&infin;, t<sub>0</sub>) (-)</span><input type="text" inputmode="decimal" data-champ="phi_inf" /></label>
+            <label><span data-aide="rapport">M<sub>0Eqp</sub> / M<sub>0Ed</sub> (-)</span><input type="text" inputmode="decimal" data-champ="rapport" /></label>
+            <label><span data-aide="methode">Méthode</span>
               <select data-champ="methode">
                 <option value="courbure-nominale">courbure nominale (§5.8.8)</option>
                 <option value="rigidite-nominale">rigidité nominale (§5.8.7)</option>
@@ -113,23 +113,23 @@
 
           <fieldset>
             <legend>Flexion autour de y (dimension h)</legend>
-            <label><span>Longueur efficace l<sub>0</sub></span>
+            <label><span data-aide="y_l0_mode">Longueur efficace l<sub>0</sub></span>
               <select data-champ="y_l0_mode">
                 <option value="calculee">calculée (§5.8.3.2)</option>
                 <option value="saisie">saisie</option>
               </select>
             </label>
-            <label><span>Élément</span>
+            <label><span data-aide="y_contreventement">Élément</span>
               <select data-champ="y_contreventement">
                 <option value="contrevente">contrevente</option>
                 <option value="non-contrevente">non contrevente</option>
               </select>
             </label>
             <div class="groupe" data-groupe="y-l0-saisie">
-              <label><span>l<sub>0</sub> (m)</span><input type="text" inputmode="decimal" data-champ="y_l0" /></label>
+              <label><span data-aide="y_l0">l<sub>0</sub> (m)</span><input type="text" inputmode="decimal" data-champ="y_l0" /></label>
             </div>
             <div class="groupe" data-groupe="y-l0-calculee">
-              <label><span>Tête</span>
+              <label><span data-aide="y_tete">Tête</span>
                 <select data-champ="y_tete">
                   <option value="articule">articulée</option>
                   <option value="encastre">encastrée (k = 0,1)</option>
@@ -137,9 +137,9 @@
                 </select>
               </label>
               <div class="groupe" data-groupe="y-k-tete">
-                <label><span>k tête (-)</span><input type="text" inputmode="decimal" data-champ="y_k_tete" /></label>
+                <label><span data-aide="y_k_tete">k tête (-)</span><input type="text" inputmode="decimal" data-champ="y_k_tete" /></label>
               </div>
-              <label><span>Pied</span>
+              <label><span data-aide="y_pied">Pied</span>
                 <select data-champ="y_pied">
                   <option value="articule">articulé</option>
                   <option value="encastre">encastré (k = 0,1)</option>
@@ -147,22 +147,22 @@
                 </select>
               </label>
               <div class="groupe" data-groupe="y-k-pied">
-                <label><span>k pied (-)</span><input type="text" inputmode="decimal" data-champ="y_k_pied" /></label>
+                <label><span data-aide="y_k_pied">k pied (-)</span><input type="text" inputmode="decimal" data-champ="y_k_pied" /></label>
               </div>
             </div>
-            <label><span>Moments du premier ordre</span>
+            <label><span data-aide="y_origine">Moments du premier ordre</span>
               <select data-champ="y_origine">
                 <option value="extremites">moments d'extrémité</option>
                 <option value="transversales">charges transversales</option>
               </select>
             </label>
             <div class="groupe" data-groupe="y-extremites">
-              <label><span>M tête (kN.m)</span><input type="text" inputmode="decimal" data-champ="y_m_tete" /></label>
-              <label><span>M pied (kN.m), même signe = simple courbure</span><input type="text" inputmode="decimal" data-champ="y_m_pied" /></label>
+              <label><span data-aide="y_m_tete">M tête (kN.m)</span><input type="text" inputmode="decimal" data-champ="y_m_tete" /></label>
+              <label><span data-aide="y_m_pied">M pied (kN.m), même signe = simple courbure</span><input type="text" inputmode="decimal" data-champ="y_m_pied" /></label>
             </div>
             <div class="groupe" data-groupe="y-transversales">
-              <label><span>M<sub>0</sub> maximal (kN.m)</span><input type="text" inputmode="decimal" data-champ="y_m0" /></label>
-              <label><span>Distribution</span>
+              <label><span data-aide="y_m0">M<sub>0</sub> maximal (kN.m)</span><input type="text" inputmode="decimal" data-champ="y_m0" /></label>
+              <label><span data-aide="y_distribution">Distribution</span>
                 <select data-champ="y_distribution">
                   <option value="parabolique">parabolique (c0 = 9,6)</option>
                   <option value="triangulaire">triangulaire (c0 = 12)</option>
@@ -174,23 +174,23 @@
 
           <fieldset>
             <legend>Flexion autour de z (dimension b)</legend>
-            <label><span>Longueur efficace l<sub>0</sub></span>
+            <label><span data-aide="z_l0_mode">Longueur efficace l<sub>0</sub></span>
               <select data-champ="z_l0_mode">
                 <option value="calculee">calculée (§5.8.3.2)</option>
                 <option value="saisie">saisie</option>
               </select>
             </label>
-            <label><span>Élément</span>
+            <label><span data-aide="z_contreventement">Élément</span>
               <select data-champ="z_contreventement">
                 <option value="contrevente">contrevente</option>
                 <option value="non-contrevente">non contrevente</option>
               </select>
             </label>
             <div class="groupe" data-groupe="z-l0-saisie">
-              <label><span>l<sub>0</sub> (m)</span><input type="text" inputmode="decimal" data-champ="z_l0" /></label>
+              <label><span data-aide="z_l0">l<sub>0</sub> (m)</span><input type="text" inputmode="decimal" data-champ="z_l0" /></label>
             </div>
             <div class="groupe" data-groupe="z-l0-calculee">
-              <label><span>Tête</span>
+              <label><span data-aide="z_tete">Tête</span>
                 <select data-champ="z_tete">
                   <option value="articule">articulée</option>
                   <option value="encastre">encastrée (k = 0,1)</option>
@@ -198,9 +198,9 @@
                 </select>
               </label>
               <div class="groupe" data-groupe="z-k-tete">
-                <label><span>k tête (-)</span><input type="text" inputmode="decimal" data-champ="z_k_tete" /></label>
+                <label><span data-aide="z_k_tete">k tête (-)</span><input type="text" inputmode="decimal" data-champ="z_k_tete" /></label>
               </div>
-              <label><span>Pied</span>
+              <label><span data-aide="z_pied">Pied</span>
                 <select data-champ="z_pied">
                   <option value="articule">articulé</option>
                   <option value="encastre">encastré (k = 0,1)</option>
@@ -208,22 +208,22 @@
                 </select>
               </label>
               <div class="groupe" data-groupe="z-k-pied">
-                <label><span>k pied (-)</span><input type="text" inputmode="decimal" data-champ="z_k_pied" /></label>
+                <label><span data-aide="z_k_pied">k pied (-)</span><input type="text" inputmode="decimal" data-champ="z_k_pied" /></label>
               </div>
             </div>
-            <label><span>Moments du premier ordre</span>
+            <label><span data-aide="z_origine">Moments du premier ordre</span>
               <select data-champ="z_origine">
                 <option value="extremites">moments d'extrémité</option>
                 <option value="transversales">charges transversales</option>
               </select>
             </label>
             <div class="groupe" data-groupe="z-extremites">
-              <label><span>M tête (kN.m)</span><input type="text" inputmode="decimal" data-champ="z_m_tete" /></label>
-              <label><span>M pied (kN.m), même signe = simple courbure</span><input type="text" inputmode="decimal" data-champ="z_m_pied" /></label>
+              <label><span data-aide="z_m_tete">M tête (kN.m)</span><input type="text" inputmode="decimal" data-champ="z_m_tete" /></label>
+              <label><span data-aide="z_m_pied">M pied (kN.m), même signe = simple courbure</span><input type="text" inputmode="decimal" data-champ="z_m_pied" /></label>
             </div>
             <div class="groupe" data-groupe="z-transversales">
-              <label><span>M<sub>0</sub> maximal (kN.m)</span><input type="text" inputmode="decimal" data-champ="z_m0" /></label>
-              <label><span>Distribution</span>
+              <label><span data-aide="z_m0">M<sub>0</sub> maximal (kN.m)</span><input type="text" inputmode="decimal" data-champ="z_m0" /></label>
+              <label><span data-aide="z_distribution">Distribution</span>
                 <select data-champ="z_distribution">
                   <option value="parabolique">parabolique (c0 = 9,6)</option>
                   <option value="triangulaire">triangulaire (c0 = 12)</option>

@@ -17,7 +17,7 @@
   "devDependencies": {
     "@types/jsdom": "^30.0.0",
     "@types/node": "^22.20.1",
-    "aedificium-ui": "github:henri421/aedificium-ui#v1.23.3",
+    "aedificium-ui": "github:henri421/aedificium-ui#v1.24.4",
     "combinaisons-actions": "github:henri421/combinaisons-actions#v0.3.0",
     "jsdom": "^30.0.1",
     "typescript": "^5.6.0",
