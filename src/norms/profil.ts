@@ -28,6 +28,8 @@ export interface ProfilEc2 {
   k_min: ValeurSourcee;
   /** Facteur c de la courbure nominale, §5.8.8.2(4) (10, environ pi^2). */
   c_courbure: ValeurSourcee;
+  /** Rapport eps_ud / eps_uk de la branche inclinee de l'acier, §3.2.7(2) note 1 (NDP). */
+  r_eps_ud: ValeurSourcee;
   /** Diametre minimal des barres longitudinales, mm, §9.5.2(1). */
   phi_min_long: ValeurSourcee;
   /** Aire minimale d'armatures longitudinales par effort normal, §9.5.2(2). */
@@ -70,6 +72,7 @@ export function ec2Recommande(): ProfilEc2 {
     theta_0: { valeur: 1 / 200, source: `${EN}, §5.2(5)` },
     k_min: { valeur: 0.1, source: `${EN}, §5.8.3.2(3) note` },
     c_courbure: { valeur: 10, source: `${EN}, §5.8.8.2(4)` },
+    r_eps_ud: { valeur: 0.9, source: `${EN}, §3.2.7(2) note 1` },
     phi_min_long: { valeur: 8, source: `${EN}, §9.5.2(1)` },
     k_As_N: { valeur: 0.1, source: `${EN}, §9.5.2(2)` },
     rho_min: { valeur: 0.002, source: `${EN}, §9.5.2(2)` },

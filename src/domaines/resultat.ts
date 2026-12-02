@@ -5,7 +5,7 @@
  * en kN.m, contraintes en MPa, rigidites en kN.m2.
  */
 
-import type { ResultatPoteau95 } from 'beton-ec2';
+import type { ResultatPoteau95, SteelDuctility } from 'beton-ec2';
 import type { Axe, Section } from '../section/geometrie';
 
 /** Condition d'extremite pour la longueur efficace, §5.8.3.2(3). */
@@ -79,6 +79,8 @@ export interface DonneesColonne {
   methode: 'courbure-nominale' | 'rigidite-nominale';
   /** Cadres (mm) pour les dispositions du §9.5 ; absent ou null : non saisis. */
   cadres?: { phi: number; s: number } | null;
+  /** Branche inclinee de l'acier, §3.2.7(2) a) : k et eps_uk (sans unite). Absent ou null : palier horizontal, §3.2.7(2) b). */
+  brancheInclinee?: { k: number; epsUk: number } | null;
 }
 
 export type OrigineCoefficient = 'calcule' | 'impose-par-la-norme' | 'defaut';
@@ -148,4 +150,6 @@ export interface ResultatColonne {
   avertissements: string[];
   /** Dispositions constructives, EN 1992-1-1 §9.5 : sans effet sur le verdict. */
   dispositions: ResultatPoteau95;
+  /** Ductilite de l'acier retenue (branche inclinee), null pour le palier horizontal. */
+  ductilite: SteelDuctility | null;
 }

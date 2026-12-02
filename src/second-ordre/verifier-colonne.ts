@@ -11,10 +11,10 @@
  */
 
 import type { DonneesColonne, DonneesDirection, ResultatColonne, ResultatDirection } from '../domaines/resultat';
-import { dispositionsPoteau } from 'beton-ec2';
+import { dispositionsPoteau, type SteelDuctility } from 'beton-ec2';
 import type { ProfilEc2 } from '../norms/profil';
 import { exigerPositif, fr, tauxFr, verifierProfil } from '../norms/profil';
-import { beton, fyd as fydDe, type Beton } from '../materiaux/materiaux';
+import { beton, ductiliteDe, fyd as fydDe, type Beton } from '../materiaux/materiaux';
 import type { Axe } from '../section/geometrie';
 import { aireAcier, aireBeton, hauteurFlexion, hauteurUtileCourbure, inertieAcier, inertieBeton, rayonDeGiration } from '../section/geometrie';
 import { NRdDevie, compressionMaximale, momentResistant } from '../section/resistance';
@@ -29,12 +29,14 @@ interface Contexte {
   f_yd: number;
   Ac: number;
   As: number;
+  /** Ductilite de l'acier (branche inclinee), null pour le palier. */
+  ductilite: SteelDuctility | null;
   avert: string[];
 }
 
 /** Traitement d'une direction ; `avecImperfection` sert a la flexion deviee (§5.8.9(2)). */
 function direction(ctx: Contexte, axe: Axe, dd: DonneesDirection, avecImperfection: boolean): ResultatDirection {
-  const { d, profil, b, f_yd, Ac, As } = ctx;
+  const { d, profil, b, f_yd, Ac, As, ductilite } = ctx;
   const s = d.section;
   const H = hauteurFlexion(s, axe);
   const NEd = d.N_Ed;
@@ -146,7 +148,7 @@ function direction(ctx: Contexte, axe: Axe, dd: DonneesDirection, avecImperfecti
         ? { converge: false, iterations: 0, M_max: Infinity, amplification: Infinity, motif: `N_Ed >= N_B = ${fr(rig.N_B, 0)} kN : instable` }
         : null;
 
-  const res = momentResistant(s, b, f_yd, axe, NEd);
+  const res = momentResistant(s, b, f_yd, axe, NEd, ductilite);
   const M_Rd = Math.abs(res.M);
   return {
     axe,
@@ -196,8 +198,9 @@ export function verifierColonne(d: DonneesColonne, profil: ProfilEc2): ResultatC
   exigerPositif(d.N_Ed, "L'effort normal de compression N_Ed", 'kN');
   const b = beton(d.fck, profil);
   const f_yd = fydDe(d.fyk, profil);
-  const ctx: Contexte = { d, profil, b, f_yd, Ac: aireBeton(d.section), As: aireAcier(d.section), avert: [] };
-  const N_Rd_max = compressionMaximale(d.section, b, f_yd);
+  const ductilite = ductiliteDe(d.brancheInclinee, profil, f_yd);
+  const ctx: Contexte = { d, profil, b, f_yd, Ac: aireBeton(d.section), As: aireAcier(d.section), ductilite, avert: [] };
+  const N_Rd_max = compressionMaximale(d.section, b, f_yd, ductilite);
 
   const y = direction(ctx, 'y', d.y, true);
   const z = direction(ctx, 'z', d.z, true);
@@ -270,5 +273,5 @@ export function verifierColonne(d: DonneesColonne, profil: ProfilEc2): ResultatC
       sCltAbsolu: profil.s_clt_abs.valeur,
     },
   );
-  return { verdict, motif, methode: d.methode, N_Ed: d.N_Ed, N_Rd_max, y, z, devie, avertissements: ctx.avert, dispositions };
+  return { verdict, motif, methode: d.methode, N_Ed: d.N_Ed, N_Rd_max, y, z, devie, avertissements: ctx.avert, dispositions, ductilite };
 }

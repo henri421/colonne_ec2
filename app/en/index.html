@@ -65,6 +65,14 @@
             <legend>Materials and axial force</legend>
             <label><span>f<sub>ck</sub> (MPa)</span><input type="text" inputmode="decimal" data-champ="fck" /></label>
             <label><span>f<sub>yk</sub> (MPa)</span><input type="text" inputmode="decimal" data-champ="fyk" /></label>
+            <label><span>Steel law</span>
+              <select data-champ="branche_acier">
+                <option value="horizontale">horizontal plateau (3.2.7(2) b))</option>
+                <option value="inclinee">inclined branch (3.2.7(2) a))</option>
+              </select>
+            </label>
+            <label><span>k = f<sub>t</sub> / f<sub>y</sub>, inclined branch (-)</span><input type="text" inputmode="decimal" data-champ="k_acier" /></label>
+            <label><span>ε<sub>uk</sub>, strain at maximum load (‰)</span><input type="text" inputmode="decimal" data-champ="eps_uk" /></label>
             <label><span>Clear length l (m)</span><input type="text" inputmode="decimal" data-champ="l" /></label>
             <label><span>N<sub>Ed</sub>, compression (kN)</span><input type="text" inputmode="decimal" data-champ="ned" /></label>
             <p class="note" data-role="lien-ned" hidden></p>
@@ -88,6 +96,7 @@
             <label><span>ρ<sub>max</sub> in lap splice zones (§9.5.2(3))</span><input type="text" inputmode="decimal" data-champ="coef_rho_max_recouvrement" /></label>
             <label><span>k, factor for the maximum spacing of links (§9.5.3(3))</span><input type="text" inputmode="decimal" data-champ="coef_k_sclt" /></label>
             <label><span>s<sub>cl,tmax</sub>, absolute maximum spacing of links, mm (§9.5.3(3))</span><input type="text" inputmode="decimal" data-champ="coef_s_clt_abs" /></label>
+            <label><span>r = ε<sub>ud</sub> / ε<sub>uk</sub>, inclined branch of the steel (§3.2.7(2) note 1)</span><input type="text" inputmode="decimal" data-champ="coef_r_eps_ud" /></label>
           </fieldset>
 
           <fieldset>

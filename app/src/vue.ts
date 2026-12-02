@@ -146,6 +146,11 @@ export function blocEntrees(m: ModeleSaisie): BlocResultat {
       { symbole: 'l, N_Ed', libelle: e.longueurEffort, valeur: `${aff(m.l, 3)} m ; ${aff(m.NEd, 3)} kN` },
       { symbole: 'phi(inf, t0)', libelle: `M_0Eqp / M_0Ed = ${aff(m.rapport, 3)}`, valeur: aff(m.phiInf, 3) },
       { symbole: e.methode, libelle: e.secondOrdre, valeur: t.methodes[m.methode] },
+      {
+        symbole: e.loiAcier,
+        libelle: e.loiAcier,
+        valeur: m.brancheAcier === 'inclinee' ? e.brancheInclinee(aff(m.kAcier, 2), aff(m.epsUkPourMille, 1)) : e.paliers,
+      },
     ],
     note: null,
   };

@@ -156,7 +156,7 @@ function rafraichir(): void {
     const b = beton(m.fck, PROFIL);
     const f = fyd(m.fyk, PROFIL);
     const svgSection = dessinSection(s);
-    const svgInter = dessinInteraction({ y: courbeInteraction(s, b, f, 'y'), z: courbeInteraction(s, b, f, 'z') }, r);
+    const svgInter = dessinInteraction({ y: courbeInteraction(s, b, f, 'y', r.ductilite), z: courbeInteraction(s, b, f, 'z', r.ductilite) }, r);
     zones.verdict.innerHTML = verdictHtml(r);
     const annexe = m.annexe === 'lu' ? [avertissementAnnexeLu()].filter((a) => a !== '') : [];
     zones.avertissements.innerHTML = avertissementsHtml([...annexe, ...r.avertissements, ...r.dispositions.avertissements]);

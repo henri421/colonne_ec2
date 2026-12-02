@@ -80,6 +80,9 @@ const FR = {
     longueurEffort: 'longueur libre, effort normal',
     methode: 'méthode',
     secondOrdre: 'second ordre',
+    loiAcier: 'loi de l’acier',
+    paliers: 'palier horizontal, 3.2.7(2) b)',
+    brancheInclinee: (k: string, epsUk: string) => `branche inclinée, k = ${k}, ε_uk = ${epsUk} ‰, 3.2.7(2) a)`,
   },
   note: {
     hypotheses: [
@@ -133,6 +136,7 @@ const FR = {
       rho_max_recouvrement: 'ρ_max en zone de recouvrement',
       k_sclt: 'k, facteur de l’espacement maximal des cadres',
       s_clt_abs: 's_cl,tmax, espacement absolu maximal des cadres, mm',
+      r_eps_ud: 'r = ε_ud / ε_uk, branche inclinée de l’acier',
     } as Record<string, string>,
     secondOrdreFluage: 'Second ordre et fluage',
     elementsVerticaux: "éléments verticaux contribuant à l'effet total (§5.2(5))",
@@ -224,6 +228,9 @@ const EN: Textes = {
     longueurEffort: 'clear length, axial force',
     methode: 'method',
     secondOrdre: 'second order',
+    loiAcier: 'steel law',
+    paliers: 'horizontal plateau, 3.2.7(2) b)',
+    brancheInclinee: (k, epsUk) => `inclined branch, k = ${k}, ε_uk = ${epsUk} ‰, 3.2.7(2) a)`,
   },
   note: {
     hypotheses: [
@@ -277,6 +284,7 @@ const EN: Textes = {
       rho_max_recouvrement: 'ρ_max in lap splice zones',
       k_sclt: 'k, factor for the maximum spacing of links',
       s_clt_abs: 's_cl,tmax, absolute maximum spacing of links, mm',
+      r_eps_ud: 'r = ε_ud / ε_uk, inclined branch of the steel',
     },
     secondOrdreFluage: 'Second order and creep',
     elementsVerticaux: 'vertical members contributing to the total effect (5.2(5))',

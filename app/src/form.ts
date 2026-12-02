@@ -56,6 +56,12 @@ export interface ModeleSaisie {
   /** Diametre des cadres (mm) et espacement s_cl,t (mm) ; null, null : non saisis. */
   phiCadre: number | null;
   sCadre: number | null;
+  /** Loi de l'acier : palier horizontal (defaut) ou branche inclinee, §3.2.7(2). */
+  brancheAcier: 'horizontale' | 'inclinee';
+  /** k = f_t / f_y de la branche inclinee (sans unite). */
+  kAcier: number;
+  /** eps_uk de la branche inclinee, en ‰. */
+  epsUkPourMille: number;
 }
 
 export type Lecture = { ok: true; modele: ModeleSaisie } | { ok: false; message: string };
@@ -100,6 +106,9 @@ export function modeleParDefaut(): ModeleSaisie {
     coefs: coefsDeLAnnexe('recommande'),
     phiCadre: 8,
     sCadre: 240,
+    brancheAcier: 'horizontale',
+    kAcier: 1.08,
+    epsUkPourMille: 50,
   };
 }
 
@@ -158,6 +167,9 @@ export function modeleDepuisChamps(v: Record<string, string>): Lecture {
     const forme = choix(v, 'forme', ['rectangulaire', 'circulaire'] as const);
     const rect = forme === 'rectangulaire';
     const cadres = lireCadres(v);
+    // Absent (ancien appel) : palier horizontal. k et eps_uk ne sont exiges que pour la branche inclinee.
+    const brancheAcier = v['branche_acier'] === undefined ? 'horizontale' : choix(v, 'branche_acier', ['horizontale', 'inclinee'] as const);
+    const inclinee = brancheAcier === 'inclinee';
     return {
       ok: true,
       modele: {
@@ -184,6 +196,9 @@ export function modeleDepuisChamps(v: Record<string, string>): Lecture {
         coefs: Object.fromEntries(COEFS.map((k) => [k, nombre(v, `coef_${k}`, true, d.coefs[k])])) as Coefs,
         phiCadre: cadres.phi,
         sCadre: cadres.s,
+        brancheAcier,
+        kAcier: nombre(v, 'k_acier', inclinee, d.kAcier),
+        epsUkPourMille: nombre(v, 'eps_uk', inclinee, d.epsUkPourMille),
       },
     };
   } catch (e) {
@@ -232,6 +247,9 @@ export function champsDepuisModele(m: ModeleSaisie): Record<string, string> {
     ...Object.fromEntries(COEFS.map((k) => [`coef_${k}`, n(m.coefs[k])])),
     phi_cadre: m.phiCadre === null ? '' : n(m.phiCadre),
     s_cadre: m.sCadre === null ? '' : n(m.sCadre),
+    branche_acier: m.brancheAcier,
+    k_acier: n(m.kAcier),
+    eps_uk: n(m.epsUkPourMille),
   };
 }
 
@@ -275,5 +293,6 @@ export function donneesDepuisModele(m: ModeleSaisie): DonneesColonne {
     m: m.m,
     methode: m.methode,
     cadres: m.phiCadre !== null && m.sCadre !== null ? { phi: m.phiCadre, s: m.sCadre } : null,
+    brancheInclinee: m.brancheAcier === 'inclinee' ? { k: m.kAcier, epsUk: m.epsUkPourMille / 1000 } : null,
   };
 }

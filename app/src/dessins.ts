@@ -6,7 +6,7 @@
  */
 
 import { nombreAffiche, notationSvg } from 'aedificium-ui';
-import type { Axe, Beton, ResultatColonne, Section } from '../../src/index';
+import type { Axe, Beton, ResultatColonne, Section, SteelDuctility } from '../../src/index';
 import { barres, courbeNM } from '../../src/index';
 import { textes } from './textes';
 
@@ -37,8 +37,8 @@ export function dessinSection(s: Section): string {
 }
 
 /** Courbe d'interaction (M >= 0) par balayage de l'axe neutre (kN, kN.m), moteur béton commun. */
-export function courbeInteraction(s: Section, b: Beton, f_yd: number, axe: Axe): Array<{ N: number; M: number }> {
-  return courbeNM(s, b, f_yd, axe).map(({ N, M }) => ({ N, M }));
+export function courbeInteraction(s: Section, b: Beton, f_yd: number, axe: Axe, ductilite?: SteelDuctility | null): Array<{ N: number; M: number }> {
+  return courbeNM(s, b, f_yd, axe, undefined, ductilite).map(({ N, M }) => ({ N, M }));
 }
 
 /** Diagramme N-M : une courbe par direction, et les points de calcul. */

@@ -4,6 +4,7 @@
  * Unites : MPa ; deformations sans dimension, compression positive.
  */
 
+import { createSteel, type SteelDuctility } from 'beton-ec2';
 import type { ProfilEc2 } from '../norms/profil';
 import { exigerPositif } from '../norms/profil';
 
@@ -61,4 +62,24 @@ export function fyd(fyk: number, profil: ProfilEc2): number {
  */
 export function contrainteAcier(f_yd: number, eps: number): number {
   return Math.max(-f_yd, Math.min(f_yd, E_S * eps));
+}
+
+/**
+ * Ductilite de l'acier, branche inclinee §3.2.7(2) a) : eps_ud = r eps_uk (r du profil).
+ * null pour le palier horizontal (`b` absent ou null). Les refus (k < 1, eps_uk <= eps_yd...)
+ * sont ceux du moteur beton-ec2 : ils levent une erreur.
+ */
+export function ductiliteDe(
+  b: { k: number; epsUk: number } | null | undefined,
+  profil: ProfilEc2,
+  f_yd: number,
+): SteelDuctility | null {
+  if (b === null || b === undefined) return null;
+  const acier = createSteel(
+    f_yd,
+    E_S,
+    { name: 'colonne-ec2', gammaC: 1, gammaS: 1, alphaCc: 1, nBands: 1, epsUdRatio: profil.r_eps_ud.valeur },
+    b,
+  );
+  return acier.ductility ?? null;
 }

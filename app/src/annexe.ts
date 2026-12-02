@@ -12,7 +12,7 @@ import { nombreAffiche, valeurLu, type AnnexeNationale } from 'aedificium-ui';
 import { ec2Recommande, type ProfilEc2 } from '../../src/index';
 import { textes } from './textes';
 
-export const COEFS = ['gamma_C', 'gamma_S', 'alpha_cc', 'gamma_cE', 'theta_0', 'k_min', 'c_courbure', 'phi_min_long', 'k_As_N', 'rho_min', 'rho_max', 'rho_max_recouvrement', 'k_sclt', 's_clt_abs'] as const;
+export const COEFS = ['gamma_C', 'gamma_S', 'alpha_cc', 'gamma_cE', 'theta_0', 'k_min', 'c_courbure', 'phi_min_long', 'k_As_N', 'rho_min', 'rho_max', 'rho_max_recouvrement', 'k_sclt', 's_clt_abs', 'r_eps_ud'] as const;
 export type CleCoef = (typeof COEFS)[number];
 export type Coefs = Record<CleCoef, number>;
 
@@ -32,6 +32,7 @@ export const SYMBOLES: Record<CleCoef, string> = {
   rho_max_recouvrement: 'rho_max,rec',
   k_sclt: 'k',
   s_clt_abs: 's_cl,tmax',
+  r_eps_ud: 'eps_ud/eps_uk',
 };
 
 /** Clause de l'EN 1992-1-1 de chaque coefficient. */
@@ -50,6 +51,7 @@ export const CLAUSES: Record<CleCoef, string> = {
   rho_max_recouvrement: '9.5.2(3)',
   k_sclt: '9.5.3(3)',
   s_clt_abs: '9.5.3(3)',
+  r_eps_ud: '3.2.7(2) note 1',
 };
 
 export function ec2Lu(): ProfilEc2 {

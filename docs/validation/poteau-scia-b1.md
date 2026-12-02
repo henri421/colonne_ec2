@@ -41,6 +41,8 @@ Lois de matériaux :
      2 308 kN. Les 2 390 kN de SCIA sont donc du côté non sûr.
 2. **Traction pure.** La branche inclinée de l'acier (3.2.7(2) a)) donne 466 MPa contre 434,8 MPa au palier.
    Les deux lois sont permises par la norme.
+   Depuis le 02/12/2026, l'outil propose la branche inclinée en option (k = 1,08, ε_uk = 50 ‰, r = 0,9) :
+   il trouve alors 374,7 kN, comme SCIA (`tests/acier-incline.test.ts`).
 3. **Flexion.** Les écarts restent dans la précision de lecture des diagrammes de SCIA. La branche inclinée
    ajoute un peu de résistance quand l'acier tendu s'allonge beaucoup.
 4. **Excentricité minimale.** SCIA ne compte ni e₀ ni les imperfections quand N_Ed < 0,1 f_cd A_c. Cette

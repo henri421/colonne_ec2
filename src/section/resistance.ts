@@ -7,7 +7,8 @@
  *
  * Le calcul de section est celui du moteur beton commun (beton-ec2,
  * `verifyUniaxial` et `interactionCurveNM`) : loi parabole-rectangle, acier a
- * palier horizontal sans limite de deformation (pas de pivot A), beton deplace
+ * palier horizontal sans limite de deformation par defaut, ou, en option, branche inclinee
+ * limitee a eps_ud avec pivot A (§3.2.7(2) a), beton-ec2 v0.9.0), beton deplace
  * par les barres deduit, pivot B puis pivot C (figure 6.1). Ce module ne fait
  * que traduire la section du poteau dans son repere (fiche V0, lot N-M). Les
  * valeurs du moteur d'origine sont figees dans tests/reference.
@@ -17,10 +18,12 @@ import {
   circularSection,
   interactionCurveNM,
   rectangularSection,
+  steelStress,
   verifyUniaxial,
   type ConcreteMaterial,
   type NormProfile,
   type Section as SectionBeton,
+  type SteelDuctility,
   type SteelMaterial,
 } from 'beton-ec2';
 import type { Beton } from '../materiaux/materiaux';
@@ -51,12 +54,21 @@ export interface EtatSection {
  * comprimee est en haut (z negatif), la coordonnee de flexion u devient z = -u.
  * Les coefficients partiels sont deja dans f_cd et f_yd : le profil transmis vaut 1.
  */
-function versBetonEc2(s: Section, b: Beton, f_yd: number, axe: Axe): { section: SectionBeton; norme: NormProfile } {
+/**
+ * Acier pour le moteur : palier horizontal sans ductilite (defaut), ou branche inclinee
+ * si `ductilite` est donnee (§3.2.7(2) a)), avec sa limite epsUd.
+ */
+function acier(f_yd: number, ductilite: SteelDuctility | null | undefined): SteelMaterial {
+  const base: SteelMaterial = { fyk: f_yd, gammaS: 1, Es: E_S, fyd: f_yd, epsYd: f_yd / E_S };
+  return ductilite ? { ...base, ductility: ductilite } : base;
+}
+
+function versBetonEc2(s: Section, b: Beton, f_yd: number, axe: Axe, ductilite?: SteelDuctility | null): { section: SectionBeton; norme: NormProfile } {
   const concrete: ConcreteMaterial = {
     fck: b.fck, gammaC: b.fck / b.fcd, alphaCc: 1, fcd: b.fcd, law: 'parabola-rectangle',
     epsC2: b.epsC2, epsCu2: b.epsCu2, n: b.n,
   };
-  const steel: SteelMaterial = { fyk: f_yd, gammaS: 1, Es: E_S, fyd: f_yd, epsYd: f_yd / E_S };
+  const steel = acier(f_yd, ductilite);
   const rebars = barres(s).map((barre) => ({
     y: axe === 'y' ? barre.y : barre.z,
     z: -coordonnee(barre, axe),
@@ -71,20 +83,35 @@ function versBetonEc2(s: Section, b: Beton, f_yd: number, axe: Axe): { section: 
 }
 
 /** Courbe d'interaction N-M (M >= 0), balayage de l'axe neutre jusqu'a la compression centree (kN, kN.m). */
-export function courbeNM(s: Section, b: Beton, f_yd: number, axe: Axe, points = 241): Array<{ x: number; N: number; M: number }> {
-  const { section, norme } = versBetonEc2(s, b, f_yd, axe);
+export function courbeNM(
+  s: Section,
+  b: Beton,
+  f_yd: number,
+  axe: Axe,
+  points = 241,
+  ductilite?: SteelDuctility | null,
+): Array<{ x: number; N: number; M: number }> {
+  const { section, norme } = versBetonEc2(s, b, f_yd, axe, ductilite);
   return interactionCurveNM(section, norme, { steps: points }).map((p) => ({ x: p.neutralAxisDepth, N: p.N, M: Math.abs(p.M) }));
 }
 
-/** Effort normal resistant en compression centree N_Rd,max = A_c f_cd + A_s sigma_s(epsilon_c2) (kN). */
-export function compressionMaximale(s: Section, b: Beton, f_yd: number): number {
+/**
+ * Effort normal resistant en compression centree N_Rd,max = A_c f_cd + A_s sigma_s(epsilon_c2) (kN).
+ * Avec ductilite, sigma_s vient de la loi de l'acier (steelStress) ; sans, palier.
+ */
+export function compressionMaximale(s: Section, b: Beton, f_yd: number, ductilite?: SteelDuctility | null): number {
   const As = aireAcier(s);
-  return ((aireBeton(s) - As) * b.fcd + As * contrainteAcier(f_yd, b.epsC2)) / N_PAR_KN;
+  const sigmaS = ductilite ? steelStress(b.epsC2, acier(f_yd, ductilite)) : contrainteAcier(f_yd, b.epsC2);
+  return ((aireBeton(s) - As) * b.fcd + As * sigmaS) / N_PAR_KN;
 }
 
-/** Effort normal resistant en traction centree -A_s f_yd (kN). */
-export function tractionMaximale(s: Section, f_yd: number): number {
-  return (-aireAcier(s) * f_yd) / N_PAR_KN;
+/**
+ * Effort normal resistant en traction centree (kN). Palier : -A_s f_yd. Avec ductilite :
+ * -A_s sigma_s(epsilon_ud), sigma_s par la loi de l'acier.
+ */
+export function tractionMaximale(s: Section, f_yd: number, ductilite?: SteelDuctility | null): number {
+  if (!ductilite) return (-aireAcier(s) * f_yd) / N_PAR_KN;
+  return (aireAcier(s) * steelStress(-ductilite.epsUd, acier(f_yd, ductilite))) / N_PAR_KN;
 }
 
 /**
@@ -100,16 +127,23 @@ export function NRdDevie(s: Section, b: Beton, f_yd: number): number {
  * compression max] : aucun moment n'est alors resistable, et le dire par
  * une erreur vaut mieux qu'un M_Rd nul pris pour un resultat.
  */
-export function momentResistant(s: Section, b: Beton, f_yd: number, axe: Axe, NEd: number): EtatSection {
-  const nMax = compressionMaximale(s, b, f_yd);
-  const nMin = tractionMaximale(s, f_yd);
+export function momentResistant(
+  s: Section,
+  b: Beton,
+  f_yd: number,
+  axe: Axe,
+  NEd: number,
+  ductilite?: SteelDuctility | null,
+): EtatSection {
+  const nMax = compressionMaximale(s, b, f_yd, ductilite);
+  const nMin = tractionMaximale(s, f_yd, ductilite);
   if (NEd > nMax) {
     throw new Error(`N_Ed = ${fr(NEd, 0)} kN dépasse la compression centrée résistante N_Rd,max = ${fr(nMax, 0)} kN.`);
   }
   if (NEd < nMin) {
     throw new Error(`N_Ed = ${fr(NEd, 0)} kN dépasse la traction centrée résistante ${fr(nMin, 0)} kN.`);
   }
-  const { section, norme } = versBetonEc2(s, b, f_yd, axe);
+  const { section, norme } = versBetonEc2(s, b, f_yd, axe, ductilite);
   const r = verifyUniaxial(section, { N: NEd, M: 0 }, norme);
   if (!r.converged) throw new Error(`N_Ed = ${fr(NEd, 0)} kN : aucun équilibre de la section n'a été trouvé.`);
   return { x: r.neutralAxisDepth, N: r.N_Rd, M: r.M_Rd };
